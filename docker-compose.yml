@@ -1,0 +1,12 @@
+services:
+  postgres:
+    image: postgres:15.15-trixie
+    container_name: durable_runner_postgres
+    environment:
+      POSTGRES_USER: durable_runner
+      POSTGRES_PASSWORD: durable_runner_pass
+      POSTGRES_DB: durable_runner
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d
