@@ -1,0 +1,5 @@
+[format]
+indent-style = "space"
+
+[lint]
+extend-select = ["W191"]
