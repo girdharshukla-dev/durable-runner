@@ -13,9 +13,10 @@ pool = AsyncConnectionPool(DATABASE_URL, open=False, kwargs={"row_factory": dict
 async def open_pool() -> None:
     await pool.open(wait=True)
 
+
 async def pool_close() -> None:
     await pool.close()
 
+
 def connection():
     return pool.connection()
-
