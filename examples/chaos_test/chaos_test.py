@@ -33,7 +33,9 @@ async def main(num_runs: int) -> bool:
         # Leftover runs from other workflows would crash the chaos worker.
         leftover = await count_unfinished()
         if leftover:
-            print(f"{leftover} unfinished runs already in the database; clear them first:")
+            print(
+                f"{leftover} unfinished runs already in the database; clear them first:"
+            )
             print("  DELETE FROM workflows WHERE status IN ('pending', 'running');")
             return False
 
@@ -50,7 +52,9 @@ async def main(num_runs: int) -> bool:
             await conn.execute("TRUNCATE chaos_effects")
 
         run_ids = [await start_workflow("chaos_workflow") for _ in range(num_runs)]
-        print(f"started {num_runs} runs; killing the worker at random until all finish...")
+        print(
+            f"started {num_runs} runs; killing the worker at random until all finish..."
+        )
 
         kills = 0
         deadline = time.monotonic() + TIMEOUT_SECONDS
@@ -59,7 +63,12 @@ async def main(num_runs: int) -> bool:
                 print(f"timed out after {TIMEOUT_SECONDS}s")
                 return False
             worker = subprocess.Popen(
-                [sys.executable, "-m", "durable_runner.worker", "examples.chaos_test.chaos"],
+                [
+                    sys.executable,
+                    "-m",
+                    "durable_runner.worker",
+                    "examples.chaos_test.chaos",
+                ],
                 stdout=subprocess.DEVNULL,
             )
             await asyncio.sleep(random.uniform(1.0, 3.0))
@@ -92,9 +101,13 @@ async def main(num_runs: int) -> bool:
 
         print(f"runs:         {num_runs} (completed {completed}, failed {failed})")
         print(f"worker kills: {kills}")
-        print(f"side effects: expected {expected}, distinct {distinct}, total rows {total}")
+        print(
+            f"side effects: expected {expected}, distinct {distinct}, total rows {total}"
+        )
         print(f"missing:      {missing}")
-        print(f"duplicates:   {duplicates}  (a kill landed between a step's effect and its save)")
+        print(
+            f"duplicates:   {duplicates}  (a kill landed between a step's effect and its save)"
+        )
 
         ok = completed == num_runs and missing == 0
         print("PASS" if ok else "FAIL")

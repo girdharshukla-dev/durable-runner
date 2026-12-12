@@ -6,6 +6,7 @@ from durable_runner.context import Context
 from durable_runner.db import connection
 from durable_runner.registry import workflow
 
+
 # fake side effect
 async def effect(run_id: UUID, step: str) -> str:
     await asyncio.sleep(random.uniform(0.02, 0.08))  # pretend to work

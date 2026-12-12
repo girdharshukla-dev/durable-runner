@@ -47,7 +47,12 @@ async def finish_run(
             UPDATE workflows SET status = %s, result = %s, error = %s, updated_at = now()
             WHERE id = %s
             """,
-            (status, Jsonb(result) if status == "completed" else None, error, workflow_id),
+            (
+                status,
+                Jsonb(result) if status == "completed" else None,
+                error,
+                workflow_id,
+            ),
         )
 
 
@@ -64,9 +69,8 @@ async def worker_run() -> None:
         await pool_close()
 
 
-
 if __name__ == "__main__":
-    if(len(sys.argv) != 2):
+    if len(sys.argv) != 2:
         sys.exit("usage: python -m durable_runner.py <workflow module>")
     importlib.import_module(sys.argv[1])
     try:
