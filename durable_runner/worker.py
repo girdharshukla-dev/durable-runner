@@ -1,4 +1,7 @@
 import asyncio
+import sys
+import importlib
+
 from typing import Any
 from uuid import UUID
 from psycopg.types.json import Jsonb
@@ -59,3 +62,14 @@ async def worker_run() -> None:
                 await execute_run(run)
     finally:
         await pool_close()
+
+
+
+if __name__ == "__main__":
+    if(len(sys.argv) != 2):
+        sys.exit("usage: python -m durable_runner.py <workflow module>")
+    importlib.import_module(sys.argv[1])
+    try:
+        asyncio.run(worker_run())
+    except KeyboardInterrupt:
+        print("worker stopped")
