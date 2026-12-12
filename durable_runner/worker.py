@@ -29,17 +29,17 @@ async def claim_run() -> dict[str, Any] | None:
 
 
 async def execute_run(run: dict[str, Any]) -> None:
-    run_id: UUID = run["id"]
+    workflow_id: UUID = run["id"]
     try:
         fn = get_workflow(run["name"])
-        result = await fn(Context(run_id), **run["input"])
-        await finish_run(run_id, "completed", result=result)
+        result = await fn(Context(workflow_id), **run["input"])
+        await finish_run(workflow_id, "completed", result=result)
     except Exception as excep:
-        await finish_run(run_id, "failed", error=f"{type(excep).__name__}:{excep}")
+        await finish_run(workflow_id, "failed", error=f"{type(excep).__name__}:{excep}")
 
 
 async def finish_run(
-    run_id: UUID, status: str, *, result: Any = None, error: str | None = None
+    workflow_id: UUID, status: str, *, result: Any = None, error: str | None = None
 ) -> None:
     async with connection() as conn:
         await conn.execute(
@@ -47,7 +47,7 @@ async def finish_run(
             UPDATE workflows SET status = %s, result = %s, error = %s, updated_at = now()
             WHERE id = %s
             """,
-            (status, Jsonb(result) if status == "completed" else None, error, run_id),
+            (status, Jsonb(result) if status == "completed" else None, error, workflow_id),
         )
 
 
